@@ -2,75 +2,367 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>لعبة جدول الضرب الممتعة</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نحن مختلفون لكننا فريق واحد</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .game-container { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 350px; }
-        h1 { color: #2c3e50; }
-        .question { font-size: 2.5rem; margin: 20px 0; color: #e67e22; }
-        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        button { padding: 15px; font-size: 1.2rem; cursor: pointer; border: none; border-radius: 8px; background-color: #3498db; color: white; transition: 0.3s; }
-        button:hover { background-color: #2980b9; }
-        #score { margin-top: 20px; font-weight: bold; color: #27ae60; }
-        .correct { background-color: #2ecc71 !important; }
-        .wrong { background-color: #e74c3c !important; }
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;900&display=swap');
+
+        :root {
+            --bg-color: #f0f9ff;
+            --primary-accent: #ff7043;
+            --homo-color: #66bb6a;
+            --hetero-color: #42a5f5;
+            --card-bg: #ffffff;
+            --text-main: #455a64;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#d1e9ff 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        .header {
+            text-align: center;
+            background: white;
+            padding: 30px 60px;
+            border-radius: 40px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+            border: 8px solid #ffccbc;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #e64a19;
+            font-size: 2.8rem;
+            filter: drop-shadow(2px 2px 0px #fff);
+        }
+
+        .header p {
+            margin: 10px 0 0;
+            font-size: 1.3rem;
+            color: #78909c;
+            font-weight: bold;
+        }
+
+        .items-pool {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 25px;
+            border-radius: 35px;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 1100px;
+            border: 4px dashed #b0bec5;
+        }
+
+        .draggable-item {
+            background: white;
+            padding: 15px;
+            border-radius: 25px;
+            cursor: grab;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 130px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px solid #f5f5f5;
+        }
+
+        .draggable-item:hover {
+            transform: scale(1.08) rotate(-2deg);
+            border-color: var(--primary-accent);
+            z-index: 5;
+        }
+
+        .character-img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            background: #fff8e1;
+            border-radius: 20px;
+        }
+
+        .item-text {
+            font-size: 1rem;
+            font-weight: 900;
+            text-align: center;
+            color: #37474f;
+        }
+
+        .drop-zones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .drop-zone {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 40px;
+            padding: 25px;
+            min-height: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 5px dashed #cfd8dc;
+            transition: 0.3s;
+        }
+
+        .drop-zone.homo { background-color: #f1f8e9; border-color: var(--homo-color); }
+        .drop-zone.hetero { background-color: #e1f5fe; border-color: var(--hetero-color); }
+
+        .zone-label {
+            padding: 15px 40px;
+            border-radius: 20px;
+            color: white;
+            font-weight: 900;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            width: 80%;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .homo .zone-label { background: var(--homo-color); }
+        .hetero .zone-label { background: var(--hetero-color); }
+
+        .drop-zone-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .win-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.9);
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: pop 0.5s ease;
+        }
+
+        .win-card {
+            background: white;
+            padding: 50px;
+            border-radius: 50px;
+            text-align: center;
+            border: 10px solid #ffca28;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            max-width: 600px;
+        }
+
+        .btn-restart {
+            background: var(--primary-accent);
+            color: white;
+            border: none;
+            padding: 15px 45px;
+            border-radius: 50px;
+            font-size: 1.4rem;
+            font-family: 'Cairo';
+            font-weight: 900;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 6px 0 #d84315;
+        }
+
+        .btn-restart:active { transform: translateY(3px); box-shadow: 0 3px 0 #d84315; }
+
+        #feedback {
+            position: fixed;
+            top: 20px;
+            padding: 15px 35px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            display: none;
+            z-index: 2000;
+            font-size: 1.2rem;
+        }
+
+        @keyframes pop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+        }
+
+        @media (max-width: 768px) {
+            .drop-zones { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.8rem; }
+        }
     </style>
 </head>
 <body>
 
-<div class="game-container">
-    <h1>تحدي الضرب ⚡</h1>
-    <div id="score">النقاط: 0</div>
-    <div class="question" id="question">؟ × ؟</div>
-    <div class="options" id="options">
+    <div id="feedback"></div>
+
+    <div class="header">
+        <h1>🌟 نحن مختلفون لكننا فريق واحد 🌟</h1>
+        <p>ساعد أصدقاءنا الكرتونيين في العودة إلى أماكنهم الصحيحة!</p>
+    </div>
+
+    <div class="items-pool" id="pool">
+        <!-- تمايز (يميزني) -->
+        <div class="draggable-item" draggable="true" id="t1" data-type="hetero">
+            <div class="character-img">👶</div>
+            <span class="item-text">يوم ميلادي</span>
         </div>
-</div>
+        <div class="draggable-item" draggable="true" id="t2" data-type="hetero">
+            <div class="character-img">🎨</div>
+            <span class="item-text">لوني المفضل</span>
+        </div>
+        <div class="draggable-item" draggable="true" id="t3" data-type="hetero">
+            <div class="character-img">🍩</div>
+            <span class="item-text">أكلتي المفضلة</span>
+        </div>
+        <div class="draggable-item" draggable="true" id="t4" data-type="hetero">
+            <div class="character-img">🐱</div>
+            <span class="item-text">حيواني الأليف</span>
+        </div>
+        <div class="draggable-item" draggable="true" id="t5" data-type="hetero">
+            <div class="character-img">⚽</div>
+            <span class="item-text">موهبتي الخاصة</span>
+        </div>
+        <div class="draggable-item" draggable="true" id="t6" data-type="hetero">
+            <div class="character-img">👦</div>
+            <span class="item-text">صفة تميزني</span>
+        </div>
 
-<script>
-    let score = 0;
-    let correctAnswer;
+        <!-- تجانس (يجمعنا) -->
+        <div class="draggable-item" draggable="true" id="h1" data-type="homo">
+            <div class="character-img">🏫</div>
+            <span class="item-text">مدرستنا</span>
+        </div>
+        <div class="draggable-item" draggable="true" id="h2" data-type="homo">
+            <div class="character-img">🎒</div>
+            <span class="item-text">صفنا الرابع</span>
+        </div>
+        <div class="draggable-item" draggable="true" id="h3" data-type="homo">
+            <div class="character-img">🗣️</div>
+            <span class="item-text">لغتنا الواحدة</span>
+        </div>
+        <div class="draggable-item" draggable="true" id="h4" data-type="homo">
+            <div class="character-img">📔</div>
+            <span class="item-text">موضوع درسنا</span>
+        </div>
+        <div class="draggable-item" draggable="true" id="h5" data-type="homo">
+            <div class="character-img">😇</div>
+            <span class="item-text">الصدق والأمانة</span>
+        </div>
+        <div class="draggable-item" draggable="true" id="h6" data-type="homo">
+            <div class="character-img">🤗</div>
+            <span class="item-text">مشاعرنا الطيبة</span>
+        </div>
+    </div>
 
-    function generateQuestion() {
-        const num1 = Math.floor(Math.random() * 10) + 1;
-        const num2 = Math.floor(Math.random() * 10) + 1;
-        correctAnswer = num1 * num2;
-        
-        document.getElementById('question').innerText = `${num1} × ${num2}`;
-        
-        let answers = [correctAnswer];
-        while(answers.length < 4) {
-            let wrong = (Math.floor(Math.random() * 10) + 1) * (Math.floor(Math.random() * 10) + 1);
-            if(!answers.includes(wrong)) answers.push(wrong);
-        }
-        
-        answers.sort(() => Math.random() - 0.5);
-        
-        const optionsContainer = document.getElementById('options');
-        optionsContainer.innerHTML = '';
-        answers.forEach(alt => {
-            const btn = document.createElement('button');
-            btn.innerText = alt;
-            btn.onclick = () => checkAnswer(alt, btn);
-            optionsContainer.appendChild(btn);
+    <div class="drop-zones">
+        <div class="drop-zone homo" id="zone-homo" data-target="homo">
+            <div class="zone-label">🤝 تجانس يجمعنا</div>
+            <div class="drop-zone-content"></div>
+        </div>
+        <div class="drop-zone hetero" id="zone-hetero" data-target="hetero">
+            <div class="zone-label">🌈 تمايز يميزني</div>
+            <div class="drop-zone-content"></div>
+        </div>
+    </div>
+
+    <div class="win-screen" id="win-screen">
+        <div class="win-card">
+            <div style="font-size: 6rem;">🎈🤴🎈</div>
+            <h2 style="color: var(--primary-accent); font-size: 2.5rem;">عمل بطولي!</h2>
+            <p style="font-size: 1.3rem; line-height: 1.6;">أنت الآن تعرف أننا مثل ألوان قوس قزح، كل لون مختلف لكننا معاً نصنع لوحة جميلة في مدرستنا!</p>
+            <button class="btn-restart" onclick="location.reload()">العب مرة أخرى ✨</button>
+        </div>
+    </div>
+
+    <audio id="s-ok" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
+    <audio id="s-no" src="https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3"></audio>
+    <audio id="s-win" src="https://assets.mixkit.co/active_storage/sfx/2020/2020-preview.mp3"></audio>
+
+    <script>
+        const cards = document.querySelectorAll('.draggable-item');
+        const containers = document.querySelectorAll('.drop-zone');
+        let count = 0;
+
+        cards.forEach(c => {
+            c.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('text', e.target.id);
+                c.style.opacity = "0.4";
+            });
+            c.addEventListener('dragend', () => c.style.opacity = "1");
         });
-    }
 
-    function checkAnswer(selected, btn) {
-        if(selected === correctAnswer) {
-            score++;
-            btn.classList.add('correct');
-            setTimeout(() => {
-                document.getElementById('score').innerText = `النقاط: ${score}`;
-                generateQuestion();
-            }, 500);
-        } else {
-            btn.classList.add('wrong');
-            setTimeout(() => btn.classList.remove('wrong'), 500);
+        containers.forEach(z => {
+            z.addEventListener('dragover', e => e.preventDefault());
+            z.addEventListener('drop', e => {
+                e.preventDefault();
+                const id = e.dataTransfer.getData('text');
+                const card = document.getElementById(id);
+                const isCorrect = card.dataset.type === z.dataset.target;
+
+                if (isCorrect) {
+                    z.querySelector('.drop-zone-content').appendChild(card);
+                    card.draggable = false;
+                    card.style.width = "90px";
+                    card.style.fontSize = "0.8rem";
+                    card.querySelector('.character-img').style.width = "40px";
+                    card.querySelector('.character-img').style.height = "40px";
+                    card.querySelector('.character-img').style.fontSize = "1.8rem";
+                    
+                    document.getElementById('s-ok').play();
+                    showFeedback("رائع! ✅", "#66bb6a");
+                    count++;
+                    if (count === cards.length) {
+                        setTimeout(() => {
+                            document.getElementById('s-win').play();
+                            document.getElementById('win-screen').style.display = 'flex';
+                        }, 500);
+                    }
+                } else {
+                    document.getElementById('s-no').play();
+                    showFeedback("حاول مرة أخرى! 🤔", "#ef5350");
+                    z.style.animation = "shake 0.4s";
+                    setTimeout(() => z.style.animation = "", 400);
+                }
+            });
+        });
+
+        function showFeedback(txt, color) {
+            const f = document.getElementById('feedback');
+            f.textContent = txt;
+            f.style.background = color;
+            f.style.display = 'block';
+            setTimeout(() => f.style.display = 'none', 1500);
         }
-    }
-
-    generateQuestion();
-</script>
-
+    </script>
 </body>
 </html>
